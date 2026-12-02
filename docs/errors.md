@@ -82,7 +82,7 @@ Fix: Fix the key named in the message. Replace the deprecated `channel` with `ch
 
 ### E_CONFIG_MISSING
 
-Cause: The config file does not exist at the path given by `--config` (default `tallyrelease.yaml`) in the repository root.
+Cause: The config file does not exist at the path given by `--config` (default `tallyrelease.yaml`, else `.config/tallyrelease.yaml`) in the repository root.
 
 Fix: Create `tallyrelease.yaml`, for example with `plugins: { node: {} }`, or pass the right path with `--config`.
 

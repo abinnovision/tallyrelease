@@ -26,7 +26,7 @@ export const cliCodes = defineCodes({
 	},
 	E_CONFIG_MISSING: {
 		cause:
-			"The config file does not exist at the path given by `--config` (default `tallyrelease.yaml`) in the repository root.",
+			"The config file does not exist at the path given by `--config` (default `tallyrelease.yaml`, else `.config/tallyrelease.yaml`) in the repository root.",
 		fix: "Create `tallyrelease.yaml`, for example with `plugins: { node: {} }`, or pass the right path with `--config`.",
 	},
 	E_CWD_MISSING: {

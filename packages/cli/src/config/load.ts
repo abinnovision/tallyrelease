@@ -1,4 +1,4 @@
-import { coreCodes } from "@tallyrelease/core";
+import { CONFIG_FILE, coreCodes } from "@tallyrelease/core";
 import { parse } from "yaml";
 
 import { cliCodes } from "../codes.js";
@@ -6,6 +6,9 @@ import { configSchema } from "./schema.js";
 
 import type { CliConfig } from "./schema.js";
 import type { ReadonlyFs } from "@tallyrelease/core";
+
+/** Config locations tried in order when `--config` is not given. */
+export const CONFIG_FILES = [CONFIG_FILE, ".config/tallyrelease.yaml"];
 
 /** Reads and validates the config file at the repo-relative `path`. */
 export const loadConfig = (fs: ReadonlyFs, path: string): CliConfig => {

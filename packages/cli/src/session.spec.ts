@@ -56,6 +56,24 @@ describe("createSession", () => {
 		expect(reads).toBe(3);
 	});
 
+	it("falls back to .config/tallyrelease.yaml without --config", async () => {
+		const files = memoryFs({ ".config/tallyrelease.yaml": "plugins: {}\n" });
+		const session = createSession(
+			{
+				env: {},
+				cwd: "/repo",
+				stdout: { write: () => true },
+				stderr: { write: () => true },
+				fs: files,
+			},
+			{},
+		);
+
+		const workspace = await session.workspace();
+
+		expect(workspace.globalInputs).toContain(".config/tallyrelease.yaml");
+	});
+
 	it("never loads local plugins of privileged commands on pull request events", async () => {
 		const imported: string[] = [];
 		const session = createSession(

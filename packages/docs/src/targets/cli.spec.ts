@@ -13,7 +13,7 @@ describe("cli", () => {
 	it("renders choices and defaults", () => {
 		expect(markdown).toContain("(one of `text`, `json` or `mermaid`)");
 		expect(markdown).toContain(
-			"| `--config <file>` | config file | `tallyrelease.yaml` |",
+			"| `--remote <name>` | git remote to push to and read the repository from | `origin` |",
 		);
 	});
 });

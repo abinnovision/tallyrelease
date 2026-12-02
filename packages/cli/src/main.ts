@@ -1,4 +1,4 @@
-import { CONFIG_FILE, TallyError } from "@tallyrelease/core";
+import { TallyError } from "@tallyrelease/core";
 import { Command, CommanderError, Option } from "commander";
 import { inspect } from "node:util";
 
@@ -39,7 +39,10 @@ export const createProgram = (deps: Deps): Command => {
 		)
 		.version(version)
 		.option("--cwd <dir>", "repository root")
-		.option("--config <file>", "config file", CONFIG_FILE)
+		.option(
+			"--config <file>",
+			"config file (default: tallyrelease.yaml, else .config/tallyrelease.yaml)",
+		)
 		.option("--token <token>", "forge token (default: GITHUB_TOKEN)")
 		.option(
 			"--remote <name>",
