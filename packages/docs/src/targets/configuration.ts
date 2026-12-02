@@ -35,7 +35,7 @@ export const configuration: DocTarget = {
 		return [
 			"# Configuration reference",
 			"",
-			"tallyrelease reads `tallyrelease.yaml` at the repository root. The JSON schema is exported as `@tallyrelease/cli/tallyrelease.schema.json`. `<name>` stands for a key you choose and `[]` for each list item.",
+			"tallyrelease reads `tallyrelease.yaml` at the repository root, or `.config/tallyrelease.yaml` when the root has none. The JSON schema is exported as `@tallyrelease/cli/tallyrelease.schema.json`. `<name>` stands for a key you choose and `[]` for each list item.",
 			"",
 			...Object.entries(schema.properties ?? {})
 				.filter(([key]) => key !== "$schema")

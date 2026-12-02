@@ -1,4 +1,9 @@
-import { computePlan, loadWorkspace, withReleased } from "@tallyrelease/core";
+import {
+	CONFIG_FILE,
+	computePlan,
+	loadWorkspace,
+	withReleased,
+} from "@tallyrelease/core";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import {
 	basename,
@@ -11,7 +16,7 @@ import {
 
 import { detectCi } from "./ci/provider.js";
 import { cliCodes } from "./codes.js";
-import { loadConfig } from "./config/load.js";
+import { CONFIG_FILES, loadConfig } from "./config/load.js";
 import {
 	jitiImport,
 	localPluginsDenied,
@@ -70,7 +75,8 @@ export interface Deps {
 
 export interface GlobalOptions {
 	cwd?: string;
-	config: string;
+	/** Defaults to the first existing of `CONFIG_FILES`. */
+	config?: string;
 	token?: string;
 	verbose?: boolean;
 	/** Git remote to push to and read the repository from; defaults to `origin`. */
@@ -210,9 +216,10 @@ export const createSession = (deps: Deps, opts: GlobalOptions): Session => {
 	const ci = detectCi(deps.env, deps.appendFile);
 	const token = opts.token ?? forgeToken(deps.env);
 	const remote = opts.remote ?? "origin";
-	const configPath = relative(root, resolve(root, opts.config))
-		.split(sep)
-		.join("/");
+	const configPath =
+		opts.config === undefined
+			? (CONFIG_FILES.find((path) => fs.exists(path)) ?? CONFIG_FILE)
+			: relative(root, resolve(root, opts.config)).split(sep).join("/");
 	// Injected git or fs means there is no repository on disk to query.
 	const onDisk = deps.git === undefined && deps.fs === undefined;
 
