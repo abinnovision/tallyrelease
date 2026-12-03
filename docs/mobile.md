@@ -209,6 +209,32 @@ jobs:
 
 Entries with `catchUp: true` are not built from HEAD, so the checkout of `releaseSha` matters for them. iOS builds need a macOS runner.
 
+## iOS and macOS
+
+The [swift plugin](plugins/swift.md) rewrites a literal `MARKETING_VERSION` in the XcodeGen spec and Xcode projects, so only the build needs the store version. App Store Connect rejects prerelease suffixes, so strip them and pass the build number:
+
+```yaml
+ios:
+  needs: release
+  if: needs.release.outputs.staging != '[]'
+  strategy:
+    matrix:
+      release: ${{ fromJSON(needs.release.outputs.staging) }}
+  runs-on: macos-latest
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ matrix.release.releaseSha }}
+        fetch-depth: 0
+    - env:
+        VERSION: ${{ matrix.release.version }}
+      run: |
+        cd ${{ matrix.release.path }}
+        xcodebuild archive -scheme App -archivePath App.xcarchive \
+          MARKETING_VERSION="${VERSION%%-*}" \
+          CURRENT_PROJECT_VERSION=${{ matrix.release.buildNumber }}
+```
+
 ## Gotchas
 
 - A release or prerelease on a maintenance branch repeats build numbers (`W_BUILD_NUMBER_MAINTENANCE`). Upload `max(N, latest store build + 1)`, or fix forward on `main`.

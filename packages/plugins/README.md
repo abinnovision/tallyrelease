@@ -8,6 +8,7 @@ Built-in ecosystem plugins of [tallyrelease](https://github.com/abinnovision/tal
 - [`kustomize`](https://github.com/abinnovision/tallyrelease/blob/main/docs/plugins/kustomize.md): kustomization directories.
 - [`terraform`](https://github.com/abinnovision/tallyrelease/blob/main/docs/plugins/terraform.md): Terraform and OpenTofu modules.
 - [`dart`](https://github.com/abinnovision/tallyrelease/blob/main/docs/plugins/dart.md): Dart and Flutter packages.
+- [`swift`](https://github.com/abinnovision/tallyrelease/blob/main/docs/plugins/swift.md): iOS and macOS apps and Swift packages.
 - [`changesets`](https://github.com/abinnovision/tallyrelease/blob/main/docs/plugins/changesets.md): `.changeset/*.md` files as an intent source.
 
 The plugins are pure: they read files only through the `Ctx` that `@tallyrelease/core` injects.
