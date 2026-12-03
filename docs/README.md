@@ -23,6 +23,7 @@ tallyrelease computes the affected build units and the release plan of a monorep
 - [kustomize](plugins/kustomize.md): kustomization directories.
 - [terraform](plugins/terraform.md): Terraform and OpenTofu modules.
 - [dart](plugins/dart.md): Dart and Flutter packages.
+- [swift](plugins/swift.md): iOS and macOS apps and Swift packages.
 - [changesets](plugins/changesets.md): `.changeset/*.md` files as an intent source.
 - [config-only](plugins/config-only.md): units without a plugin or manifest.
 

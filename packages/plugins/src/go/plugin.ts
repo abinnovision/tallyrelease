@@ -2,7 +2,7 @@ import { defaultUnitId, definePlugin } from "@tallyrelease/core";
 
 import { edgeBetween } from "../_kit/edges.js";
 import { NO_OPTIONS } from "../_kit/options.js";
-import { joinRoot, rootOf } from "../_kit/paths.js";
+import { joinRoot, resolvePath, rootOf } from "../_kit/paths.js";
 
 import type { Ctx, EdgeDraft, Plan, UnitDraft } from "@tallyrelease/core";
 
@@ -61,22 +61,6 @@ const replaceTargets = (source: string): { module: string; path: string }[] => {
 	return targets;
 };
 
-/** Joins `rel` onto `root` and normalizes; undefined when it leaves the repo. */
-const resolve = (root: string, rel: string): string | undefined => {
-	const out: string[] = [];
-	for (const part of [...root.split("/"), ...rel.split("/")]) {
-		if (part === "..") {
-			if (out.pop() === undefined) {
-				return undefined;
-			}
-		} else if (part !== "" && part !== ".") {
-			out.push(part);
-		}
-	}
-
-	return out.length === 0 ? "." : out.join("/");
-};
-
 /** Throws `E_GO_MAJOR_PATH` for the first unit whose module path lacks the `/v<major>` suffix of its next version. */
 const checkMajorPaths = (ctx: Ctx, plan: Plan): void => {
 	for (const unit of plan.units) {
@@ -132,7 +116,7 @@ export const goPlugin = definePlugin({
 			for (const { module, path } of replaceTargets(
 				readGoMod(ctx, to.root) ?? "",
 			)) {
-				const target = resolve(to.root, path);
+				const target = resolvePath(to.root, path);
 				edges.push(
 					...edgeBetween(
 						target === undefined ? undefined : byRoot.get(target),

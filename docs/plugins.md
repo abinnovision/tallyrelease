@@ -14,6 +14,7 @@ Each page covers discovery, edges, inputs, version files, options and an example
 - [kustomize](plugins/kustomize.md): kustomization directories and the local files they reference.
 - [terraform](plugins/terraform.md): Terraform and OpenTofu module directories and the local modules they call.
 - [dart](plugins/dart.md): Dart and Flutter packages, with `pubspec.yaml` as the version file.
+- [swift](plugins/swift.md): iOS and macOS apps (XcodeGen, Xcode projects) and Swift packages, with `MARKETING_VERSION` as the version.
 - [changesets](plugins/changesets.md): `.changeset/*.md` files as an intent source.
 - [config-only](plugins/config-only.md): units without a plugin or manifest, versioned through tags and `versionFiles`.
 
@@ -293,7 +294,7 @@ describe("myScheme", () => {
 
 A plugin is loaded from the config, by the key under `plugins`. The cli resolves each key in this order:
 
-1. A built-in plugin of that name (`node`, `php`, `kustomize`, `terraform`, `dart`, `go`, `changesets`). Built-ins cannot be replaced: setting `path` or `package` on one fails with `E_PLUGIN_LOAD`.
+1. A built-in plugin of that name (`node`, `php`, `kustomize`, `terraform`, `dart`, `swift`, `go`, `changesets`). Built-ins cannot be replaced: setting `path` or `package` on one fails with `E_PLUGIN_LOAD`.
 2. `plugins.<name>.path`, a local plugin.
 3. `plugins.<name>.package`, an npm package. `path` and `package` exclude each other.
 
