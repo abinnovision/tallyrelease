@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/abinnovision/tallyrelease/compare/core-v0.8.0...core-v0.9.0) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump the production-dependencies group across 1 directory with 2 updates ([#223](https://github.com/abinnovision/tallyrelease/issues/223)) ([a74ddfb](https://github.com/abinnovision/tallyrelease/commit/a74ddfbf7e69297da7ff92f99565a872e23db50e))
+
 ## [0.8.0](https://github.com/abinnovision/tallyrelease/compare/core-v0.7.0...core-v0.8.0) (2026-11-18)
 
 
