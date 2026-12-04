@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.9.0](https://github.com/abinnovision/tallyrelease/compare/cli-v0.8.0...cli-v0.9.0) (2026-12-03)
+
+
+### Features
+
+* **cli:** support .config/tallyrelease.yaml ([#234](https://github.com/abinnovision/tallyrelease/issues/234)) ([0e8a114](https://github.com/abinnovision/tallyrelease/commit/0e8a11401b8c8223ad4e6f7e2c516e3914b52a6f))
+
+
+### Bug Fixes
+
+* **deps:** bump the production-dependencies group across 1 directory with 2 updates ([#223](https://github.com/abinnovision/tallyrelease/issues/223)) ([a74ddfb](https://github.com/abinnovision/tallyrelease/commit/a74ddfbf7e69297da7ff92f99565a872e23db50e))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @tallyrelease/core bumped to 0.9.0
+    * @tallyrelease/plugins bumped to 0.9.0
+
 ## [0.8.0](https://github.com/abinnovision/tallyrelease/compare/cli-v0.7.0...cli-v0.8.0) (2026-11-18)
 
 

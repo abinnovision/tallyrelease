@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.0](https://github.com/abinnovision/tallyrelease/compare/plugins-v0.8.0...plugins-v0.9.0) (2026-12-03)
+
+
+### Features
+
+* **plugins:** add swift plugin ([#237](https://github.com/abinnovision/tallyrelease/issues/237)) ([d810708](https://github.com/abinnovision/tallyrelease/commit/d8107085bd85aff1e0fec70ed6f3e8d46a486667))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @tallyrelease/core bumped to 0.9.0
+
 ## [0.8.0](https://github.com/abinnovision/tallyrelease/compare/plugins-v0.7.0...plugins-v0.8.0) (2026-11-18)
 
 
