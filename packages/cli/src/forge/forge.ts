@@ -90,6 +90,8 @@ export interface Forge {
 		repo: RepoRef,
 		sha: string,
 	) => Promise<{ number: number; url: string; labels: string[] } | undefined>;
+	/** Body of PR `number`, undefined when the PR does not exist or has no body. */
+	prBody: (repo: RepoRef, number: number) => Promise<string | undefined>;
 	/** Undefined when no release exists for the tag. */
 	releaseByTag: (
 		repo: RepoRef,

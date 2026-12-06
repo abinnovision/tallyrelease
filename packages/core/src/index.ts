@@ -81,7 +81,7 @@ export { isListed, releaseNotes } from "./changelog.js";
 export { coreCodes, defineCodes } from "./codes.js";
 export { CONFIG_FILE } from "./config.js";
 export { cutChanges, previousCut } from "./cut.js";
-export { parseCommit } from "./conventional.js";
+export { parseCommit, parseCommitOverride } from "./conventional.js";
 export { TallyError } from "./errors.js";
 export { explainUnit } from "./explain.js";
 export { definePlugin, defaultUnitId, PLUGIN_API_VERSION } from "./plugin.js";

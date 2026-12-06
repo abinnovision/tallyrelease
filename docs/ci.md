@@ -85,7 +85,7 @@ jobs:
 
 ## Stamp before build
 
-Run `tallyrelease version` in the build job, after a full checkout and before the build, so built artifacts carry the prerelease of the commit (see [releasing.md](releasing.md#build-versions)). It writes only the working tree and needs no token.
+Run `tallyrelease version` in the build job, after a full checkout and before the build, so built artifacts carry the prerelease of the commit (see [releasing.md](releasing.md#build-versions)). It writes only the working tree and needs no token, unless you use commit overrides (see [releasing.md](releasing.md#overriding-commit-messages)): then pass `GITHUB_TOKEN` so it stamps the version `run` releases.
 
 ```yaml
 steps:
@@ -243,17 +243,19 @@ Inside a GitHub Actions event (`GITHUB_EVENT_NAME` set), REST calls go to `GITHU
 
 ### Permissions per command
 
-| Command             | Permissions                                                                                                | Without a token                                                                                                |
-| :------------------ | :--------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
-| `affected`, `plan`  | `Actions: read` for the build base. `Pull requests: read` for the PR numbers in `plan` (`released` units). | Warns `W_NO_FORGE`. A push uses the event's `before` sha; `schedule` and `workflow_dispatch` build everything. |
-| `pr --dry-run`      | `Contents: read`, `Pull requests: read`, `Issues: read`                                                    | `E_NO_FORGE`                                                                                                   |
-| `pr`                | `Contents: write`, `Pull requests: write`, `Issues: write`                                                 | `E_NO_FORGE`                                                                                                   |
-| `release --dry-run` | `Contents: read`, `Pull requests: read`, `Issues: read`                                                    | `E_NO_FORGE`                                                                                                   |
-| `release`           | `Contents: write`, `Pull requests: write`, `Issues: write`                                                 | `E_NO_FORGE`                                                                                                   |
-| `run --dry-run`     | read set below                                                                                             | `E_NO_FORGE`                                                                                                   |
-| `run`               | write set below                                                                                            | `E_NO_FORGE`                                                                                                   |
+| Command             | Permissions                                                                                                                         | Without a token                                                                                                |
+| :------------------ | :---------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| `affected`, `plan`  | `Actions: read` for the build base. `Pull requests: read` for the PR numbers in `plan` (`released` units) and for commit overrides. | Warns `W_NO_FORGE`. A push uses the event's `before` sha; `schedule` and `workflow_dispatch` build everything. |
+| `pr --dry-run`      | `Contents: read`, `Pull requests: read`, `Issues: read`                                                                             | `E_NO_FORGE`                                                                                                   |
+| `pr`                | `Contents: write`, `Pull requests: write`, `Issues: write`                                                                          | `E_NO_FORGE`                                                                                                   |
+| `release --dry-run` | `Contents: read`, `Pull requests: read`, `Issues: read`                                                                             | `E_NO_FORGE`                                                                                                   |
+| `release`           | `Contents: write`, `Pull requests: write`, `Issues: write`                                                                          | `E_NO_FORGE`                                                                                                   |
+| `run --dry-run`     | read set below                                                                                                                      | `E_NO_FORGE`                                                                                                   |
+| `run`               | write set below                                                                                                                     | `E_NO_FORGE`                                                                                                   |
 
 `run` also needs `Actions: read` for the build base. When the forge fails while looking it up, `run` stops with `E_BASE_REQUIRED` before changing anything.
+
+With a token, every command reads `GET /pulls/{n}` for commits whose header ends in `(#n)` (commit overrides, see [Releasing](releasing.md)). `pr`, `release` and `run` stop when that fails; other commands warn `W_FORGE_ERROR`.
 
 Calls behind these permissions:
 

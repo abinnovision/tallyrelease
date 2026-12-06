@@ -59,18 +59,25 @@ export const resolveAttribution = (
 };
 
 /**
- * Units mapped by the header scope of `message`. The scope is split on `,`,
- * each part is trimmed and matched exactly; the result is the sorted union.
+ * Units mapped by `scope`. The scope is split on `,`, each part is trimmed and
+ * matched exactly; the result is the sorted union.
  */
-export const scopeUnits = (rules: ScopeRules, message: string): string[] => {
+export const scopeIds = (
+	rules: ScopeRules,
+	scope: string | undefined,
+): string[] => {
 	if (rules.scopes.size === 0) {
 		return [];
 	}
 
-	const parts = parseCommit(message).scope?.split(",") ?? [];
+	const parts = scope?.split(",") ?? [];
 
 	return uniqueSorted(parts.flatMap((p) => rules.scopes.get(p.trim()) ?? []));
 };
+
+/** Units mapped by the header scope of `message`. */
+export const scopeUnits = (rules: ScopeRules, message: string): string[] =>
+	scopeIds(rules, parseCommit(message).scope);
 
 /**
  * Units of a commit with path owners `owners` and scoped units `scoped`:

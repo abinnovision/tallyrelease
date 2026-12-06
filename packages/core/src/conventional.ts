@@ -109,24 +109,71 @@ export const parseCommit = (message: string): ParsedCommit => {
 	};
 };
 
-/** Maps each commit to exactly one commit-derived Change. */
+const OVERRIDE_TYPES = new Set([
+	"feat",
+	"fix",
+	"docs",
+	"style",
+	"refactor",
+	"perf",
+	"test",
+	"build",
+	"ci",
+	"chore",
+	"revert",
+]);
+
+/**
+ * Messages of the first `BEGIN_COMMIT_OVERRIDE` block in a PR body (up to
+ * `END_COMMIT_OVERRIDE` or the end), or undefined if absent or empty. A new
+ * message starts at each later line that is a header with a release-please type.
+ */
+export const parseCommitOverride = (body: string): string[] | undefined => {
+	const [, after] = body
+		.replace(/\r\n?/gu, "\n")
+		.split("BEGIN_COMMIT_OVERRIDE");
+	const text = after?.split("END_COMMIT_OVERRIDE")[0]?.trim();
+	if (!text) {
+		return undefined;
+	}
+
+	const messages: string[][] = [];
+	for (const line of text.split("\n")) {
+		const type = HEADER.exec(line)?.groups?.["type"] ?? "";
+		const last = messages.at(-1);
+		if (last && !OVERRIDE_TYPES.has(type)) {
+			last.push(line);
+		} else {
+			messages.push([line]);
+		}
+	}
+
+	return messages.map((lines) => lines.join("\n").trim());
+};
+
+/** One Change per message: override messages, else the commit message. */
 export const conventionalCommits: IntentSource = {
 	name: "conventional-commits",
 	collect: (_ctx, { commits }) =>
-		commits.map((commit): Change => {
-			const parsed = parseCommit(commit.message);
-			const values = parsed.footers["release-as"] ?? [];
+		commits.flatMap((commit) => {
+			const original = commit.overrides && parseCommit(commit.message);
 
-			return {
-				sha: commit.sha,
-				type: parsed.type,
-				breaking: parsed.breaking,
-				...(parsed.scope === undefined ? {} : { scope: parsed.scope }),
-				subject: parsed.subject,
-				...(parsed.body === undefined ? {} : { body: parsed.body }),
-				...(parsed.notes === undefined ? {} : { notes: parsed.notes }),
-				...(parsed.pr === undefined ? {} : { pr: parsed.pr }),
-				...(values.length === 0 ? {} : { releaseAs: values.map(releaseAs) }),
-			};
+			return (commit.overrides ?? [commit.message]).map((message): Change => {
+				const parsed = parseCommit(message);
+				const values = parsed.footers["release-as"] ?? [];
+				const pr = parsed.pr ?? original?.pr;
+
+				return {
+					sha: commit.sha,
+					type: parsed.type,
+					breaking: parsed.breaking,
+					...(parsed.scope === undefined ? {} : { scope: parsed.scope }),
+					subject: parsed.subject,
+					...(parsed.body === undefined ? {} : { body: parsed.body }),
+					...(parsed.notes === undefined ? {} : { notes: parsed.notes }),
+					...(pr === undefined ? {} : { pr }),
+					...(values.length === 0 ? {} : { releaseAs: values.map(releaseAs) }),
+				};
+			});
 		}),
 };

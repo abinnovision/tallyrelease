@@ -184,6 +184,47 @@ describe("release", () => {
 		});
 	}
 
+	it.each([
+		{
+			name: "tags a release whose change comes from a commit override",
+			body: "BEGIN_COMMIT_OVERRIDE\nfeat(a): add search\nEND_COMMIT_OVERRIDE",
+			tag: "a-v1.1.0",
+		},
+		{
+			name: "uses the commit message without an override block",
+			body: "Fixes a typo.",
+			tag: "a-v1.0.1",
+		},
+	])("$name", async ({ body, tag }) => {
+		const dag = commit(
+			repo(config(), { feats: [] }),
+			"c1",
+			"fix(a): typo (#50)",
+			"packages/a/x.ts",
+		);
+		const { remote, run, merge, release } = setup(dag);
+		remote.prs.push({
+			number: 50,
+			url: "pr/50",
+			head: "feature",
+			headSha: "c1",
+			base: "main",
+			title: "fix(a): typo",
+			body,
+			labels: [],
+			state: "closed",
+			comments: [],
+			mergedAt: null,
+			mergeCommitSha: null,
+		});
+		await run("pr", dag);
+		const { stdout } = await release(merge(dag, 2));
+		expect(stdout).toContain(`PR #2: tagged ${tag}`);
+		expect(stdout).not.toContain("stale");
+		expect(remote.tags.get(tag)).toBeDefined();
+		expect(remote.prs[1]?.labels).toEqual(["tallyrelease: released"]);
+	});
+
 	it("finishes a partially failed run without a new push or plan check", async () => {
 		const dag = repo(config());
 		const { remote, forge, run, merge, release, methods } = setup(dag);

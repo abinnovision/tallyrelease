@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { conventionalCommits, parseCommit } from "./conventional.js";
+import {
+	conventionalCommits,
+	parseCommit,
+	parseCommitOverride,
+} from "./conventional.js";
 import { memoryCtx } from "./testing/index.js";
 
 import type { RawCommit } from "./plugin.js";
@@ -136,6 +140,40 @@ describe("parseCommit", () => {
 	});
 });
 
+describe("parseCommitOverride", () => {
+	it.each([
+		["Fixes the thing.", undefined],
+		["BEGIN_COMMIT_OVERRIDE\n\nEND_COMMIT_OVERRIDE", undefined],
+		[
+			"Summary\r\n\r\nBEGIN_COMMIT_OVERRIDE\r\nfeat(api): first message\r\nfix(web): second message\r\n\r\nRelease-As: api@2.1.0\r\nEND_COMMIT_OVERRIDE\r\n",
+			[
+				"feat(api): first message",
+				"fix(web): second message\n\nRelease-As: api@2.1.0",
+			],
+		],
+		[
+			"BEGIN_COMMIT_OVERRIDE\nfeat: add ability to override merged commit message\n\nfix: another message\nchore: a third message\nEND_COMMIT_OVERRIDE",
+			[
+				"feat: add ability to override merged commit message",
+				"fix: another message",
+				"chore: a third message",
+			],
+		],
+		[
+			"BEGIN_COMMIT_OVERRIDE\nfeat!: drop node 20\ndeps: bump x\n\nBREAKING CHANGE: needs node 24\nRefs: #3",
+			[
+				"feat!: drop node 20\ndeps: bump x\n\nBREAKING CHANGE: needs node 24\nRefs: #3",
+			],
+		],
+		[
+			"BEGIN_COMMIT_OVERRIDE\nfix: one\nEND_COMMIT_OVERRIDE\nBEGIN_COMMIT_OVERRIDE\nfeat: two\nEND_COMMIT_OVERRIDE",
+			["fix: one"],
+		],
+	])("parses %j", (body, expected) => {
+		expect(parseCommitOverride(body)).toEqual(expected);
+	});
+});
+
 describe("conventionalCommits", () => {
 	const collect = (commits: RawCommit[]) =>
 		conventionalCommits.collect(memoryCtx(), {
@@ -186,6 +224,34 @@ describe("conventionalCommits", () => {
 			{ version: "3.0.0" },
 			{ unit: "core", version: "1.0.0" },
 			{ unit: "cli", version: "2.0.0-beta.1" },
+		]);
+	});
+
+	it("maps each override message to a Change of the commit", async () => {
+		expect(
+			await collect([
+				{
+					...commit("c1", "chore: bump (#12)"),
+					overrides: ["feat(api): x", "fix(web): y (#13)"],
+				},
+			]),
+		).toEqual([
+			{
+				sha: "c1",
+				type: "feat",
+				breaking: false,
+				scope: "api",
+				subject: "x",
+				pr: 12,
+			},
+			{
+				sha: "c1",
+				type: "fix",
+				breaking: false,
+				scope: "web",
+				subject: "y",
+				pr: 13,
+			},
 		]);
 	});
 });

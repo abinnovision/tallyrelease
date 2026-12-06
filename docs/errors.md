@@ -432,7 +432,7 @@ Fix: Run the command on a push to a branch matched by a `branches` rule, or add 
 
 ### W_FORGE_ERROR
 
-Cause: A forge request failed. Either the last successful workflow run could not be read (the build base is unknown), or the PRs and releases of released commits could not be read for `plan`.
+Cause: A forge request failed. Either the last successful workflow run could not be read (the build base is unknown), or the PRs and releases of released commits could not be read for `plan`, or a PR body could not be read for commit overrides (read-only commands).
 
 Fix: Check the token (`--token` or `GITHUB_TOKEN`), its permissions and the forge status, or pass `--base <ref>`.
 

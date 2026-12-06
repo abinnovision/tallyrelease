@@ -172,6 +172,8 @@ export const fakeForge = (
 				p && { number: p.number, url: p.url, labels: [...p.labels] },
 			);
 		},
+		prBody: async (_repo, number) =>
+			await Promise.resolve(remote.prs.find((p) => p.number === number)?.body),
 		releaseByTag: async (_repo, name) => {
 			const release = remote.releases.find((r) => r.tag === name);
 

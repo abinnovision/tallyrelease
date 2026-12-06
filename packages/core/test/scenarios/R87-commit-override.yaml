@@ -1,0 +1,64 @@
+description: >-
+  A commit override yields one Change per message, each attributed by its own
+  scope; a Change without its own PR number takes the commit's.
+plugins:
+  - name: stub
+    units:
+      - { id: api, root: apps/api }
+      - { id: web, root: apps/web }
+config:
+  plugins: { stub: {} }
+  defaults: { release: true }
+  attribution:
+    mode: narrow
+    scopes: { api: [api], web: [web] }
+  branches:
+    - { name: main, line: default }
+git:
+  commits:
+    - id: c0
+      files: { apps/api/i.ts: "0", apps/web/i.ts: "0" }
+    - id: c1
+      message: "chore: bump (#12)"
+      overrides:
+        - "feat(api): first"
+        - "fix(web): second\n\nRelease-As: api@2.1.0"
+      files: { apps/api/i.ts: "1", apps/web/i.ts: "1" }
+  tags:
+    - { name: api-v1.0.0, commit: c0 }
+    - { name: web-v1.0.0, commit: c0 }
+base: c0
+plan: {}
+release:
+  changelog: { date: "2026-10-15", repoUrl: "https://github.com/o/r" }
+expect:
+  plan:
+    units:
+      - id: api
+        from: 1.0.0
+        bump: minor
+        releaseAs: 2.1.0
+        next: 2.1.0
+        changes:
+          - {
+              sha: c1,
+              type: feat,
+              scope: api,
+              subject: first,
+              pr: 12,
+              releaseAs: 2.1.0,
+            }
+      - id: web
+        bump: patch
+        next: 1.0.1
+        changes:
+          - { sha: c1, type: fix, scope: web, subject: second, pr: 12 }
+    warnings: []
+  changelogs:
+    api: |-
+      ## [2.1.0](https://github.com/o/r/compare/api-v1.0.0...api-v2.1.0) (2026-10-15)
+
+
+      ### Features
+
+      * **api:** first ([#12](https://github.com/o/r/issues/12)) ([c1](https://github.com/o/r/commit/c1))

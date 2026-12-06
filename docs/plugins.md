@@ -185,7 +185,7 @@ renderTag({ id: "web", tagFormat: "{id}-v{version}" }, "1.2.0"); // "web-v1.2.0"
 
 ### Intent sources
 
-An `IntentSource` has a `name` and `collect(ctx, { from, to, commits, units })` that returns `Change[]`. `units` lists all units of the workspace, for example to map package names to unit ids. Core always runs the Conventional Commits source (`parseCommit` is exported for plugins that read commit messages). A source can attribute a change through a commit (`sha`, by the files it touched) or explicitly (`units`). The built-in `changesets` plugin is an example.
+An `IntentSource` has a `name` and `collect(ctx, { from, to, commits, units })` that returns `Change[]`. `units` lists all units of the workspace, for example to map package names to unit ids. Core always runs the Conventional Commits source (`parseCommit` is exported for plugins that read commit messages). A commit may carry `overrides`, messages from its pull request body that replace the commit message, so a source should read `commit.overrides ?? [commit.message]`; `parseCommitOverride(body)` is exported too. A source can attribute a change through a commit (`sha`, by the files it touched) or explicitly (`units`). The built-in `changesets` plugin is an example.
 
 A change with explicit `units` can consume files with `files`. A file is deleted in the release commit once every unit named by the changes that carry it is released by that commit: the release PR commit drops it. When the named units release in different release PRs, no release commit deletes the file; remove it by hand after they are released.
 

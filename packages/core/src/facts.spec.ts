@@ -62,8 +62,8 @@ describe("facts steps", () => {
 	const git = memoryGit({
 		commits: [
 			{ id: "c0", message: "feat: a", files: { "a/x.ts": "0" } },
-			{ id: "c1", message: "fix: a", files: { "a/x.ts": "1" } },
-			{ id: "c2", message: "fix: a again", files: { "a/x.ts": "2" } },
+			{ id: "c1", message: "fix: c1", files: { "a/x.ts": "1" } },
+			{ id: "c2", message: "fix: c2", files: { "a/x.ts": "2" } },
 		],
 		tags: [{ name: "a-v1.0.0", commit: "c1" }],
 	});
