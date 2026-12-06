@@ -1,0 +1,44 @@
+description: >-
+  Override messages of the same type on one commit stay separate Changes.
+plugins:
+  - name: stub
+    units:
+      - { id: a, root: packages/a }
+config:
+  plugins: { stub: {} }
+  defaults: { release: true }
+  branches:
+    - { name: main, line: default }
+git:
+  commits:
+    - id: c0
+      files: { packages/a/i.ts: "0" }
+    - id: c1
+      message: "fix: typo (#7)"
+      overrides: ["fix(a): one", "fix(a): two"]
+      files: { packages/a/i.ts: "1" }
+  tags:
+    - { name: a-v1.0.0, commit: c0 }
+base: c0
+plan: {}
+release:
+  changelog: { date: "2026-10-15", repoUrl: "https://github.com/o/r" }
+expect:
+  plan:
+    units:
+      - id: a
+        bump: patch
+        next: 1.0.1
+        changes:
+          - { sha: c1, type: fix, subject: one, pr: 7 }
+          - { sha: c1, type: fix, subject: two, pr: 7 }
+    warnings: []
+  changelogs:
+    a: |-
+      ## [1.0.1](https://github.com/o/r/compare/a-v1.0.0...a-v1.0.1) (2026-10-15)
+
+
+      ### Bug Fixes
+
+      * **a:** one ([#7](https://github.com/o/r/issues/7)) ([c1](https://github.com/o/r/commit/c1))
+      * **a:** two ([#7](https://github.com/o/r/issues/7)) ([c1](https://github.com/o/r/commit/c1))

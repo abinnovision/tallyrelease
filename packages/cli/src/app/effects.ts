@@ -31,7 +31,9 @@ export const effectSkipped = (
 };
 
 /** The CI repository, else owner and name from the repository URL. */
-export const repoRef = async (session: Session): Promise<RepoRef> => {
+export const repoRef = async (
+	session: Pick<Session, "ci" | "repoUrl" | "remote">,
+): Promise<RepoRef> => {
 	const [owner, repo] =
 		session.ci.repository?.split("/") ??
 		(await session.repoUrl())?.split("/").slice(-2) ??

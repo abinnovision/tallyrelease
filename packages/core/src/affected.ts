@@ -46,13 +46,15 @@ export const fileOwners = async (
 	const touched = new Map<string, string[][]>();
 	if (scopeRules.scopes.size > 0 && hits.length === 0) {
 		for (const c of await git.log(base, head)) {
-			const scoped = scopeUnits(scopeRules, c.message);
-			for (const f of c.files) {
-				const list = touched.get(f);
-				if (list) {
-					list.push(scoped);
-				} else {
-					touched.set(f, [scoped]);
+			for (const m of c.overrides ?? [c.message]) {
+				const scoped = scopeUnits(scopeRules, m);
+				for (const f of c.files) {
+					const list = touched.get(f);
+					if (list) {
+						list.push(scoped);
+					} else {
+						touched.set(f, [scoped]);
+					}
 				}
 			}
 		}

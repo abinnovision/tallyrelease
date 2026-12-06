@@ -414,6 +414,8 @@ describe("github forge", () => {
 					],
 				],
 				"GET /repos/acme/repo/commits/bad/pulls": [422, {}],
+				"GET /repos/acme/repo/pulls/5": [200, { body: "override" }],
+				"GET /repos/acme/repo/pulls/6": [200, { body: null }],
 				"GET /repos/acme/repo/releases/tags/cli-v1.0.0": [
 					200,
 					{ id: 3, html_url: "https://example/r/3" },
@@ -432,6 +434,9 @@ describe("github forge", () => {
 			});
 			expect(await f.prForCommit(repo, "bad")).toBeUndefined();
 			expect(await f.prForCommit(repo, "unknown")).toBeUndefined();
+			expect(await f.prBody(repo, 5)).toBe("override");
+			expect(await f.prBody(repo, 6)).toBeUndefined();
+			expect(await f.prBody(repo, 7)).toBeUndefined();
 			expect(await f.releaseByTag(repo, "cli-v1.0.0")).toEqual({
 				id: 3,
 				url: "https://example/r/3",

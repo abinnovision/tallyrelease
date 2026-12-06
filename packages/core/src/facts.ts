@@ -1,10 +1,6 @@
-import {
-	attribution,
-	matcher,
-	scopedUnits,
-	scopeUnits,
-} from "./attribution.js";
+import { attribution, matcher, scopedUnits, scopeIds } from "./attribution.js";
 import { coreCodes } from "./codes.js";
+import { parseCommit } from "./conventional.js";
 import { pluginCtx, runHook } from "./plugins.js";
 import { matchUnitTags } from "./tags.js";
 import { compare, uniqueSorted } from "./util.js";
@@ -59,6 +55,8 @@ const dedupe = (changes: readonly Change[]): Change[] => {
 						change.sha,
 						change.type,
 						String(change.breaking),
+						change.scope ?? "",
+						change.subject,
 						uniqueSorted(change.units ?? []).join(","),
 					].join("\0");
 		const at = key === undefined ? undefined : index.get(key);
@@ -281,8 +279,11 @@ export const rangeFacts = (
 		.map((u) => u.id);
 	const { scopeRules } = workspace;
 	// Ignored, global and lockfile-only commits are never attributed by scope.
-	const commitUnitsOf = (c: RawCommit): string[] => {
-		const scoped = scopeUnits(scopeRules, c.message);
+	const commitUnitsOf = (
+		c: RawCommit,
+		scope = parseCommit(c.message).scope,
+	): string[] => {
+		const scoped = scopeIds(scopeRules, scope);
 		if (c.files.length === 0) {
 			return scoped.length === 0 ? released : scoped;
 		}
@@ -322,6 +323,7 @@ export const rangeFacts = (
 			[...(await git.log(from, head))].sort(byCommitOrder),
 		);
 		const position = new Map(commits.map((c, i) => [c.sha, i]));
+		const bySha = new Map(commits.map((c) => [c.sha, c]));
 		const commitUnits = new Map(commits.map((c) => [c.sha, commitUnitsOf(c)]));
 
 		const changes: Change[] = [];
@@ -340,12 +342,17 @@ export const rangeFacts = (
 		}
 
 		const attributed = dedupe(changes)
-			.map((change): AttributedChange => ({
-				change,
-				units: change.units
-					? uniqueSorted(change.units.filter((id) => known.has(id)))
-					: (commitUnits.get(change.sha ?? "") ?? []),
-			}))
+			.map((change): AttributedChange => {
+				const commit = bySha.get(change.sha ?? "");
+				let units = commitUnits.get(change.sha ?? "") ?? [];
+				if (change.units) {
+					units = uniqueSorted(change.units.filter((id) => known.has(id)));
+				} else if (commit?.overrides) {
+					units = commitUnitsOf(commit, change.scope);
+				}
+
+				return { change, units };
+			})
 			.sort(
 				(a, b) =>
 					(position.get(a.change.sha ?? "") ?? commits.length) -

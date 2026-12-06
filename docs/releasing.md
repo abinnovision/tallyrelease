@@ -33,6 +33,26 @@ When a release PR is merged, the next run recomputes the plan at the first paren
 
 Commits follow Conventional Commits. `feat` gives a minor bump, `fix`, `perf` and `revert` a patch, and a `!` after the type or a `BREAKING CHANGE` footer a major. Other types give no bump. `bumps.types` changes or extends this mapping. A `Release-As: <version>` footer sets the next version of the units the commit is attributed to. An unqualified footer in a commit without files applies to every released unit, so use the qualified form `Release-As: api@1.2.0` to set the version of `api` only. In a fixed group, a member's footer only raises the group version. While the major version is 0, breaking changes and `feat` give a minor bump (`bumps.preMajor.breaking` and `bumps.preMajor.feat` change this). A unit without a base tag gets its first release at `initialVersion`, or the scheme's initial version (`1.0.0` for semver).
 
+### Overriding commit messages
+
+A squash-merged commit can be corrected after the merge by editing the body of its pull request. Add a block like this to the description:
+
+```text
+BEGIN_COMMIT_OVERRIDE
+feat(api): add the export endpoint
+
+fix(web): handle empty carts
+END_COMMIT_OVERRIDE
+```
+
+The messages in the block replace the commit's message for planning, so one commit can give several changes. A new message starts at a line that is a conventional header with one of the types `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` or `revert`. Any other line, such as a body or a footer like `Release-As: 2.0.0`, stays with the preceding message. Only the first block of a description counts, and an empty block does nothing. A message without `(#n)` keeps the pull request number of the commit.
+
+Overrides are read from the forge, so they need a token with `Pull requests: read`, and they apply only to commits whose header ends in `(#n)`, as squash merges do. Without a token, `plan`, `affected`, `explain` and `version` use the original messages. An override takes effect on the next run. When a pull request body cannot be read, `pr`, `release` and `run` fail, and the other commands warn `W_FORGE_ERROR`.
+
+Edit overrides before merging the release PR. A change made after the merge but before `release` runs makes the merge stale, and it stays untagged. An example block in a pull request description, for instance in a pull request that documents this feature, overrides that pull request's own commit.
+
+Anyone who can edit the body of a merged pull request, such as its author or a maintainer, can inject `feat!:` or `Release-As` this way. Review of the release PR is the gate, as with release-please.
+
 `explain` shows how a unit's next version comes about. Here `api` has no commit of its own; the `feat` in `db` is absorbed and gives a patch:
 
 ```text
@@ -282,7 +302,7 @@ A stale merge leaves the release commit on the branch without tags. The next rel
 
 `tallyrelease version` writes the versions of the build at HEAD into the version files, templates and markers of the working tree. It writes no changelogs. Run it before the build, so the artifacts report the version that `run` releases for that commit. On a line with a build channel each pending unit gets its prerelease, for example `1.1.0-beta.4`. A merged release PR whose version files already hold `next` stays as it is. Known gap: a unit that was never released and still holds its initial version, such as `1.0.0`, counts as released at HEAD and keeps that version instead of the beta. On a line without a build channel nothing changes.
 
-`version` plans HEAD without a build base and calls no forge, so it needs no token. It needs the full history for the prerelease number and fails with `E_BUILD_NUMBER_SHALLOW` in a shallow clone. Like `pr`, `release` and `run`, it does nothing on pull request events. It writes only the working tree, so it loads local plugins without `--allow-local-plugins`.
+`version` plans HEAD without a build base and needs no token. With a token it reads [commit overrides](#overriding-commit-messages), so it stamps the version `run` releases; give it the token when you use them. It needs the full history for the prerelease number and fails with `E_BUILD_NUMBER_SHALLOW` in a shallow clone. Like `pr`, `release` and `run`, it does nothing on pull request events. It writes only the working tree, so it loads local plugins without `--allow-local-plugins`.
 
 ## What is not covered
 

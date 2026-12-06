@@ -1,7 +1,10 @@
 import {
 	CONFIG_FILE,
+	TallyError,
 	computePlan,
 	loadWorkspace,
+	parseCommit,
+	parseCommitOverride,
 	withReleased,
 } from "@tallyrelease/core";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -14,6 +17,7 @@ import {
 	sep,
 } from "node:path";
 
+import { repoRef } from "./app/effects.js";
 import { detectCi } from "./ci/provider.js";
 import { cliCodes } from "./codes.js";
 import { CONFIG_FILES, loadConfig } from "./config/load.js";
@@ -32,7 +36,7 @@ import { painter } from "./output/paint.js";
 import type { Env } from "./ci/env.js";
 import type { CiProvider } from "./ci/provider.js";
 import type { ImportPlugin } from "./config/plugins.js";
-import type { Forge } from "./forge/forge.js";
+import type { Forge, RepoRef } from "./forge/forge.js";
 import type { RepoGit } from "./git/reader.js";
 import type { GitWriter } from "./git/writer.js";
 import type { Writer } from "./output/writer.js";
@@ -40,6 +44,7 @@ import type {
 	BuildChannel,
 	Plan,
 	PlanOptions,
+	RawCommit,
 	ReadonlyFs,
 	Warning,
 	Workspace,
@@ -318,6 +323,91 @@ export const createSession = (deps: Deps, opts: GlobalOptions): Session => {
 	};
 
 	const repoGit = deps.git ?? gitReader(root, debug, { env: deps.env, remote });
+	const forge = token
+		? (deps.forge ?? defaultForge(deps.env, token))
+		: undefined;
+
+	const warn = (warnings: readonly Warning[]) => {
+		const paint = painter(deps.stderr);
+		for (const w of warnings) {
+			deps.stderr.write(
+				`${paint("yellow", `warning[${w.code}]`)}: ${w.plugin ? `${w.plugin}: ` : ""}${w.message}\n`,
+			);
+		}
+	};
+
+	// Override messages from PR bodies, one request per PR and session.
+	const bodies = new Map<number, Promise<string[] | undefined>>();
+	let warnedBody = false;
+	// Undefined when the repository is unknown (`E_NO_FORGE`): no overrides.
+	let overrideRepo: Promise<RepoRef | undefined> | undefined;
+	const withOverrides = async (
+		reader: Forge,
+		commits: readonly RawCommit[],
+	): Promise<readonly RawCommit[]> => {
+		overrideRepo ??= repoRef({ ci, repoUrl, remote }).catch(
+			(error: unknown) => {
+				if (error instanceof TallyError && error.code === "E_NO_FORGE") {
+					return undefined;
+				}
+
+				throw error;
+			},
+		);
+		const repo = await overrideRepo;
+		if (repo === undefined) {
+			return commits;
+		}
+
+		const result: RawCommit[] = [];
+		for (const c of commits) {
+			const { pr } = parseCommit(c.message);
+			if (pr === undefined) {
+				result.push(c);
+				continue;
+			}
+
+			let overrides = bodies.get(pr);
+			if (overrides === undefined) {
+				overrides = reader.prBody(repo, pr).then(
+					(body) =>
+						body === undefined ? undefined : parseCommitOverride(body),
+					(error: unknown) => {
+						if (error instanceof TallyError || opts.privileged) {
+							throw error;
+						}
+
+						if (!warnedBody) {
+							warnedBody = true;
+							warn([
+								cliCodes.warning(
+									"W_FORGE_ERROR",
+									`cannot read PR #${String(pr)} for commit overrides: ${error instanceof Error ? error.message : String(error)}`,
+								),
+							]);
+						}
+
+						return undefined;
+					},
+				);
+				bodies.set(pr, overrides);
+			}
+
+			// eslint-disable-next-line no-await-in-loop -- one PR request at a time
+			const found = await overrides;
+			result.push(found === undefined ? c : { ...c, overrides: found });
+		}
+
+		return result;
+	};
+
+	const git: RepoGit = forge
+		? {
+				...repoGit,
+				log: async (from, to) =>
+					await withOverrides(forge, await repoGit.log(from, to)),
+			}
+		: repoGit;
 	const importPlugin = deps.importPlugin ?? jitiImport(root);
 	const localDenied = opts.privileged
 		? localPluginsDenied(ci.onPrHead, deps.env, opts.allowLocalPlugins === true)
@@ -368,9 +458,9 @@ export const createSession = (deps: Deps, opts: GlobalOptions): Session => {
 		env: deps.env,
 		stdout: deps.stdout,
 		fs,
-		git: repoGit,
+		git,
 		ci,
-		forge: token ? (deps.forge ?? defaultForge(deps.env, token)) : undefined,
+		forge,
 		token,
 		remote,
 		channel: () => selectChannel(opts.channel, deps.env, ci),
@@ -402,24 +492,17 @@ export const createSession = (deps: Deps, opts: GlobalOptions): Session => {
 		workspaceAt,
 		planAt: async (ref, opts, fill) =>
 			await workspaceAt(ref, async (workspace, files) => {
-				const plan = await computePlan(workspace, repoGit, {
+				const plan = await computePlan(workspace, git, {
 					...opts,
 					fs: files,
 					...(debug && { debug }),
 				});
 
 				return fill?.released
-					? await withReleased(workspace, plan, { git: repoGit })
+					? await withReleased(workspace, plan, { git })
 					: plan;
 			}),
-		warn: (warnings) => {
-			const paint = painter(deps.stderr);
-			for (const w of warnings) {
-				deps.stderr.write(
-					`${paint("yellow", `warning[${w.code}]`)}: ${w.plugin ? `${w.plugin}: ` : ""}${w.message}\n`,
-				);
-			}
-		},
+		warn,
 	};
 };
 

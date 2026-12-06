@@ -1,12 +1,8 @@
 import { fileOwners } from "./affected.js";
-import {
-	attribution,
-	matcher,
-	scopedUnits,
-	scopeUnits,
-} from "./attribution.js";
+import { attribution, matcher, scopedUnits, scopeIds } from "./attribution.js";
 import { changelogPath } from "./changelog.js";
 import { coreCodes } from "./codes.js";
+import { parseCommit } from "./conventional.js";
 import { planWithFacts } from "./plan.js";
 import { uniqueSorted } from "./util.js";
 
@@ -137,7 +133,10 @@ export const explainUnit = async (
 
 		const changed = commit.files.filter((f) => !ignored(f) && !isGlobal(f));
 		const paths = uniqueSorted(changed.flatMap(owners));
-		const scoped = scopeUnits(scopeRules, commit.message);
+		const scoped = scopeIds(
+			scopeRules,
+			commit.overrides ? c.scope : parseCommit(commit.message).scope,
+		);
 
 		return scopedUnits(scopeRules, paths, scoped).includes(target)
 			? changed

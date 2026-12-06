@@ -18,6 +18,7 @@ interface Node {
 	id: string;
 	parents: string[];
 	message: string;
+	overrides: string[] | undefined;
 	date: string;
 	tree: Tree;
 	/** Inclusive ancestor set. */
@@ -83,6 +84,8 @@ export interface DagCommit {
 	/** Defaults to the previous commit in the list, none for the first. */
 	parents?: string[];
 	message?: string;
+	/** Emitted by `log` as `RawCommit.overrides`. */
+	overrides?: string[];
 	/** Committer date, ISO 8601. */
 	date?: string;
 	/**
@@ -164,6 +167,7 @@ export const memoryGit = (dag: Dag): MemoryGit => {
 			id: c.id,
 			parents: parents.map((p) => p.id),
 			message: c.message ?? c.id,
+			overrides: c.overrides,
 			date: c.date ?? new Date(Date.UTC(2024, 0, 1, 0, i)).toISOString(),
 			tree,
 			ancestors: new Set([c.id, ...parents.flatMap((p) => [...p.ancestors])]),
@@ -214,6 +218,7 @@ export const memoryGit = (dag: Dag): MemoryGit => {
 					sha: n.id,
 					parents: [...n.parents],
 					message: n.message,
+					...(n.overrides && { overrides: [...n.overrides] }),
 					files: changed(
 						n.parents[0] === undefined ? new Map() : node(n.parents[0]).tree,
 						n.tree,

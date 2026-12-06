@@ -292,6 +292,13 @@ export const githubForge = (opts: GithubForgeOptions): Forge => {
 				}
 			);
 		},
+		prBody: async (repo, number) =>
+			(
+				await unless(
+					octokit.rest.pulls.get({ ...repo, pull_number: number }),
+					404,
+				)
+			)?.data.body ?? undefined,
 		releaseByTag: async (repo, tag) => {
 			const release = await unless(
 				octokit.rest.repos.getReleaseByTag({ ...repo, tag }),

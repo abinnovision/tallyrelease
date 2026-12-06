@@ -95,6 +95,8 @@ export interface RawCommit {
 	sha: string;
 	parents: string[];
 	message: string;
+	/** Messages replacing `message` for intent, such as a PR commit override. */
+	overrides?: string[];
 	files: string[];
 	/** Committer date, ISO 8601. */
 	date: string;
