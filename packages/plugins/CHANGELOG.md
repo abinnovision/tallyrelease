@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.0](https://github.com/abinnovision/tallyrelease/compare/plugins-v0.8.0...plugins-v0.9.0) (2026-12-10)
+
+
+### Features
+
+* **core,cli:** warn in check when a version file drifts from its tag [TARE-89] ([#242](https://github.com/abinnovision/tallyrelease/issues/242)) ([3302e8f](https://github.com/abinnovision/tallyrelease/commit/3302e8f1e3eebfcff6cddc823a602fb6de3d9e23))
+* **plugins:** add swift plugin ([#237](https://github.com/abinnovision/tallyrelease/issues/237)) ([d810708](https://github.com/abinnovision/tallyrelease/commit/d8107085bd85aff1e0fec70ed6f3e8d46a486667))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @tallyrelease/core bumped to 0.9.0
+
 ## [0.8.0](https://github.com/abinnovision/tallyrelease/compare/plugins-v0.7.0...plugins-v0.8.0) (2026-11-18)
 
 
