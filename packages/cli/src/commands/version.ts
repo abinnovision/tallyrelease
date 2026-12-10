@@ -46,7 +46,7 @@ const buildItems = async (
 			files.every((f) => {
 				const content = fs.read(f.path);
 
-				return content !== undefined && f.read(content) === item.next;
+				return content !== undefined && f.read?.(content) === item.next;
 			});
 		const prerelease =
 			item.kind === "group"

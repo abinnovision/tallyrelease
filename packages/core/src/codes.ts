@@ -331,6 +331,11 @@ export const coreCodes = defineCodes({
 		cause: "An intent source of a plugin names a unit id that does not exist.",
 		fix: "Correct the unit id in the intent source, or add the unit to the config.",
 	},
+	W_VERSION_FILE_DRIFT: {
+		cause:
+			"A version file of a unit holds a version other than the one tallyrelease releases from: the unit's base tag, or a newer tag merged into the planned commit such as a cut. The file was edited by hand, a release commit was reverted, or a release tag was not pushed.",
+		fix: "Set the file to the version of the unit's base tag, or push the missing tag.",
+	},
 	W_VERSION_FILE_NO_MATCH: {
 		cause:
 			"A `versionFiles` `pattern` of a unit matches nothing in its file, so the file is not updated for the release.",

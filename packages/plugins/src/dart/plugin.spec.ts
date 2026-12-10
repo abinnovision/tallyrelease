@@ -200,7 +200,7 @@ describe("dart version file", () => {
 	it("reads and writes the version line", async () => {
 		const file = await versionFile();
 		expect(file.path).toBe("apps/app/pubspec.yaml");
-		expect(file.read(APP)).toBe("1.2.0+5");
+		expect(file.read?.(APP)).toBe("1.2.0+5");
 		expect(file.write(APP, "1.2.1+102", ctx)).toBe(
 			APP.replace("1.2.0+5", "1.2.1+102"),
 		);
@@ -208,7 +208,7 @@ describe("dart version file", () => {
 
 	it("adds a missing version line after the name", async () => {
 		const file = await versionFile();
-		expect(file.read("name: a\n")).toBeUndefined();
+		expect(file.read?.("name: a\n")).toBeUndefined();
 		expect(file.write("name: a\nenvironment: {}\n", "1.0.0", ctx)).toBe(
 			"name: a\nversion: 1.0.0\nenvironment: {}\n",
 		);
@@ -217,7 +217,7 @@ describe("dart version file", () => {
 	it("reads and writes a CRLF pubspec", async () => {
 		const file = await versionFile();
 		const crlf = "name: a\r\nversion: 1.0.0\r\nenvironment: {}\r\n";
-		expect(file.read(crlf)).toBe("1.0.0");
+		expect(file.read?.(crlf)).toBe("1.0.0");
 		expect(file.write(crlf, "1.0.1", ctx)).toBe(
 			"name: a\r\nversion: 1.0.1\r\nenvironment: {}\r\n",
 		);
@@ -316,7 +316,7 @@ describe("dart version file", () => {
 	it("keeps quotes and comments", async () => {
 		const file = await versionFile();
 		const quoted = "name: a\nversion: '1.0.0' # app\n";
-		expect(file.read(quoted)).toBe("1.0.0");
+		expect(file.read?.(quoted)).toBe("1.0.0");
 		expect(file.write(quoted, "1.1.0", ctx)).toBe(
 			"name: a\nversion: '1.1.0' # app\n",
 		);

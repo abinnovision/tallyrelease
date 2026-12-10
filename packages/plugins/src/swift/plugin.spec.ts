@@ -221,7 +221,7 @@ describe("swift version files", () => {
 				memoryCtx({ files: { "project.yml": SPEC } }),
 				app,
 			)) ?? [];
-		expect(file?.read(SPEC)).toBe("0.5.0");
+		expect(file?.read?.(SPEC)).toBe("0.5.0");
 		expect(file?.write(SPEC, "0.5.1", ctx)).toContain(
 			'MARKETING_VERSION: "0.5.1" # app',
 		);
@@ -233,7 +233,7 @@ describe("swift version files", () => {
 				memoryCtx({ files: { "App.xcodeproj/project.pbxproj": PBX } }),
 				app,
 			)) ?? [];
-		expect(file?.read(PBX)).toBe("1.4.0");
+		expect(file?.read?.(PBX)).toBe("1.4.0");
 		const out = file?.write(PBX, "1.5.0", ctx);
 		expect(out).toContain("MARKETING_VERSION = 1.5.0;");
 		expect(out).toContain('MARKETING_VERSION = "1.5.0";');

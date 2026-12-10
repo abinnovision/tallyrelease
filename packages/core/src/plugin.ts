@@ -178,7 +178,8 @@ export interface Edge {
 
 export interface VersionFile {
 	path: string;
-	read: (content: string) => string | undefined;
+	/** Current version in `content`, or undefined. */
+	read?: (content: string) => string | undefined;
 	write: (content: string, next: string, ctx: WriteCtx) => string;
 }
 

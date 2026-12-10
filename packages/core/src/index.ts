@@ -98,5 +98,9 @@ export { releasedFromTags, withReleased } from "./released.js";
 export { semver } from "./semver.js";
 export { compileTagFormat, renderTag } from "./tags.js";
 export { validateRelease, validateTags } from "./validate.js";
-export { releaseFiles, versionFileClaims } from "./version-files.js";
+export {
+	releaseFiles,
+	versionFileClaims,
+	versionFileDrift,
+} from "./version-files.js";
 export { loadWorkspace } from "./workspace.js";

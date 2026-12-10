@@ -77,7 +77,7 @@ const compare = (a: string, b: string): number => {
 const highest = (versions: string[]): string | undefined =>
 	versions.sort(compare).at(-1);
 
-const versionFile = ({ path, re }: Manifest): VersionFile => ({
+const versionFile = ({ path, re }: Manifest): Required<VersionFile> => ({
 	path,
 	read: (content) => highest([...content.matchAll(re)].map((m) => m[3] ?? "")),
 	write: (content, next) =>
