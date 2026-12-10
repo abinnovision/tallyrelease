@@ -161,7 +161,7 @@ Every hook receives a frozen `Ctx`:
 
 ### Version files
 
-`versionFiles(ctx, unit)` is called lazily, only for units of the plugin that are released with `version: file`. Each entry gives a `path`, a `read(content)` that returns the current version (or `undefined`) and a `write(content, next, ctx)` that returns the new content. `WriteCtx` carries `unit`, all `units` and the planned `versions` (unit id to version). The built-in `node` plugin uses them to rewrite pinned dependency ranges. A path may belong to only one unit, else `E_VERSION_FILE_CLAIM`.
+`versionFiles(ctx, unit)` is called lazily, only for units of the plugin that are released with `version: file`. Each entry gives a `path`, a `write(content, next, ctx)` that returns the new content and optionally a `read(content)` that returns the current version (or `undefined`). `tallyrelease check` uses `read` to warn with `W_VERSION_FILE_DRIFT` when the file holds a version other than the unit's base tag or a newer merged tag such as a cut, and `tallyrelease version` uses it to skip units whose files already hold the next version. Without `read`, both treat the file as unknown. `WriteCtx` carries `unit`, all `units` and the planned `versions` (unit id to version). The built-in `node` plugin uses them to rewrite pinned dependency ranges. A path may belong to only one unit, else `E_VERSION_FILE_CLAIM`.
 
 ### Schemes
 

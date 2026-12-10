@@ -7,6 +7,7 @@ import {
 import { coreCodes } from "./codes.js";
 import { normalizeRoot } from "./discover.js";
 import { pluginCtx, runHook } from "./plugins.js";
+import { matchUnitTags } from "./tags.js";
 import { frozenCopy } from "./util.js";
 
 import type { CutChanges } from "./changelog.js";
@@ -14,6 +15,7 @@ import type { Warning } from "./errors.js";
 import type { Plan } from "./model/plan-types.js";
 import type {
 	Ctx,
+	GitReader,
 	ReadonlyFs,
 	Unit,
 	VersionFile,
@@ -471,6 +473,64 @@ export const validateTemplates = (workspace: Workspace): void => {
 			}
 		}
 	}
+};
+
+/**
+ * `W_VERSION_FILE_DRIFT` for each plugin version file of a planned unit whose
+ * `read` is neither the unit's `from` nor a newer tag of the unit merged into
+ * the planned commit, such as a cut. Skips first releases, files without
+ * `read` and reads of `undefined`.
+ */
+export const versionFileDrift = async (
+	workspace: Workspace,
+	git: GitReader,
+	{ plan, fs }: { plan: Plan; fs: ReadonlyFs },
+): Promise<Warning[]> => {
+	const files = await workspace.versionFiles();
+	const tags = matchUnitTags(workspace, await git.tags());
+	const merged = new Set((await git.tagsMerged(plan.head)).map((t) => t.name));
+	const units = new Map(workspace.units.map((u) => [u.id, u]));
+	const warnings: Warning[] = [];
+	for (const { id, from } of plan.units) {
+		const unit = units.get(id);
+		const matched = tags.get(id);
+		if (from === null || !unit || !matched) {
+			continue;
+		}
+
+		const { scheme } = matched;
+		const accepted = new Set([
+			from,
+			...matched.tags
+				.filter(
+					(t) =>
+						merged.has(t.name) &&
+						scheme.compare(scheme.parse(t.version), scheme.parse(from)) > 0,
+				)
+				.map((t) => t.version),
+		]);
+		for (const file of files.get(id) ?? []) {
+			const { read } = file;
+			const content = fs.read(file.path);
+			if (!read || content === undefined) {
+				continue;
+			}
+
+			// eslint-disable-next-line no-await-in-loop -- hooks run in order
+			const version = await runHook(unit.plugin, "read", () => read(content));
+			if (version !== undefined && !accepted.has(version)) {
+				warnings.push(
+					coreCodes.warning(
+						"W_VERSION_FILE_DRIFT",
+						`version file "${file.path}" of unit "${id}" holds ${version}, but the unit releases from ${from}`,
+						{ unit: id },
+					),
+				);
+			}
+		}
+	}
+
+	return warnings;
 };
 
 /**

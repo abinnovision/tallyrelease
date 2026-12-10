@@ -184,6 +184,22 @@ describe("check", () => {
 		});
 	});
 
+	it("warns when a version file drifts from its tag", async () => {
+		const files = (version: string) => ({
+			"tallyrelease.yaml":
+				"plugins: { node: {} }\ndefaults: { release: true }\n",
+			"package.json": `{ "name": "demo", "version": "${version}" }`,
+		});
+		const tags = [{ name: "v1.0.0", commit: "c0" }];
+		expect((await check(files("1.0.0"), tags)).stderr).toBe("");
+		expect(await check(files("0.9.0"), tags)).toEqual({
+			code: 0,
+			stdout: "ok: 1 unit (1 released: repo), 0 edges\n",
+			stderr:
+				'warning[W_VERSION_FILE_DRIFT]: version file "package.json" of unit "repo" holds 0.9.0, but the unit releases from 1.0.0\n',
+		});
+	});
+
 	it("runs the plugins' validate hooks on the plan", async () => {
 		const run = async (validate: () => string[], argv: string[] = []) =>
 			await runCli(["check", ...argv], {

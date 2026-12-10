@@ -3,6 +3,7 @@ import {
 	validateRelease,
 	validateTags,
 	versionFileClaims,
+	versionFileDrift,
 } from "@tallyrelease/core";
 
 import { planOptions } from "../app/setup.js";
@@ -16,7 +17,8 @@ export type CheckFlags = Pick<PlanFlags, "branch" | "head">;
 /**
  * Validates config, plugins, units, graph and release config; with released
  * units also the repository's tags. Then plans all units, which runs the
- * plugins' `validate` hooks, and reports their warnings.
+ * plugins' `validate` hooks, and reports their warnings and version files
+ * that drift from the unit's tags.
  */
 export const check = async (
 	session: Session,
@@ -46,6 +48,9 @@ export const check = async (
 			plan.warnings.filter(
 				(w) => w.code === "W_PLUGIN" && !workspace.warnings.includes(w),
 			),
+		);
+		session.warn(
+			await versionFileDrift(workspace, session.git, { plan, fs: files }),
 		);
 
 		session.stdout.write(
