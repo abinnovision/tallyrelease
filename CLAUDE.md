@@ -18,14 +18,14 @@ Yarn 4 monorepo with Turbo orchestration. Names in parentheses are used for `tur
 yarn build                    # Build all packages
 yarn fix                      # Fix linting and formatting, and regenerate docs
 yarn check                    # Format, lint, sort, typecheck, core purity and docs freshness checks
-yarn test-unit                # Unit tests (all packages)
+yarn test-unit                # Unit tests (all packages), needs a prior yarn build
 yarn turbo test-integration   # Integration tests (cli)
 yarn clean                    # Remove build artifacts
 make setup-dev                # Dependency check and install
 make setup-worktree           # Same, for a linked git worktree
 ```
 
-Every `make` target runs `tools/<target>.sh`; ordering and flags live in the script.
+`make install` and `make install-immutable` run yarn directly; every other `make` target runs `tools/<target>.sh`, where ordering and flags live.
 
 ## Purity rules
 
