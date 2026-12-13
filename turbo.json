@@ -33,15 +33,15 @@
 		},
 		"typecheck": {
 			"dependsOn": ["^build"],
-			"inputs": ["src/**/*", "test/**/*"]
+			"inputs": ["src/**/*", "test/**/*", "*.ts", "tsconfig*.json"]
 		},
 		"test-unit": {
 			"dependsOn": ["^build"],
-			"inputs": ["src/**/*", "test/**/*"]
+			"inputs": ["src/**/*", "test/**/*", "*.ts", "tsconfig*.json"]
 		},
 		"test-integration": {
 			"dependsOn": ["^build"],
-			"inputs": ["src/**/*", "test/**/*"]
+			"inputs": ["src/**/*", "test/**/*", "*.ts", "tsconfig*.json"]
 		},
 		"docs:fix": {
 			"dependsOn": ["^build"],

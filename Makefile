@@ -1,5 +1,5 @@
-# Each target below runs tools/<target>.sh. Ordering and flags live in the scripts, so
-# this file holds no logic.
+# install and install-immutable run yarn directly. Every other target runs
+# tools/<target>.sh, where ordering and flags live.
 .PHONY: install install-immutable check-deps setup-dev setup-worktree
 
 install:
