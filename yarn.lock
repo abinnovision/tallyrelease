@@ -664,7 +664,7 @@ __metadata:
     "@internal/tsconfig": "workspace:*"
     "@tallyrelease/cli": "workspace:*"
     "@tallyrelease/core": "workspace:*"
-    "@types/node": "npm:^26.6.11"
+    "@types/node": "npm:^26.6.12"
     "@vitest/coverage-v8": "npm:^5.1.2"
     ajv: "npm:^8.20.0"
     eslint: "npm:^10.16.0"
@@ -1076,7 +1076,7 @@ __metadata:
     "@octokit/rest": "npm:^22.0.1"
     "@tallyrelease/core": "workspace:^"
     "@tallyrelease/plugins": "workspace:^"
-    "@types/node": "npm:^26.6.11"
+    "@types/node": "npm:^26.6.12"
     "@types/picomatch": "npm:^4.0.3"
     "@vitest/coverage-v8": "npm:^5.1.2"
     ajv: "npm:^8.20.0"
@@ -1104,7 +1104,7 @@ __metadata:
     "@abinnovision/prettier-config": "npm:^2.2.0"
     "@internal/tsconfig": "workspace:*"
     "@standard-schema/spec": "npm:^1.1.0"
-    "@types/node": "npm:^26.6.11"
+    "@types/node": "npm:^26.6.12"
     "@types/picomatch": "npm:^4.0.3"
     "@types/semver": "npm:^7.8.0"
     "@vitest/coverage-v8": "npm:^5.1.2"
@@ -1132,7 +1132,7 @@ __metadata:
     "@abinnovision/prettier-config": "npm:^2.2.0"
     "@internal/tsconfig": "workspace:*"
     "@tallyrelease/core": "workspace:^"
-    "@types/node": "npm:^26.6.11"
+    "@types/node": "npm:^26.6.12"
     "@vitest/coverage-v8": "npm:^5.1.2"
     eslint: "npm:^10.16.0"
     prettier: "npm:^3.10.2"
@@ -1267,12 +1267,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:^26.6.11":
-  version: 26.6.11
-  resolution: "@types/node@npm:26.6.11"
+"@types/node@npm:^26.6.12":
+  version: 26.6.12
+  resolution: "@types/node@npm:26.6.12"
   dependencies:
     undici-types: "npm:~8.9.0"
-  checksum: 10/684887f6f6d1fec32605d9707a11614ededc482b270708d7da0aad6ef2a8641d3aad52c060178450373f88d770743cd43f0d43f9d977da6813b020639e800f58
+  checksum: 10/118a36a9f5d69ca8b2d4e7ced7ea3c79d283f6be064da4775235c7bc0917cb44257be1d4e75811da494a7434e52a7c687a0c1513b01ddd4197385e2ce1f40fe2
   languageName: node
   linkType: hard
 
