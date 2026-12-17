@@ -21,10 +21,6 @@
 		"test-unit": "vitest --passWithNoTests --run --coverage --config vitest.config.ts --project='*#unit'",
 		"typecheck": "tsc -p tsconfig.json"
 	},
-	"lint-staged": {
-		"{src/**/*,*}.{{t,j}s{,x},json{,5},md,y{,a}ml,css,html,gql,graphql}": "prettier --write",
-		"{src/**/*,*}.{t,j}s{,x}": "eslint --fix"
-	},
 	"prettier": "@abinnovision/prettier-config",
 	"devDependencies": {
 		"@abinnovision/eslint-config-base": "^3.4.2",

@@ -4,11 +4,11 @@ Thanks for helping with tallyrelease. Bug reports, plugin requests and pull requ
 
 ## Setup
 
-You need Node >=24 (see `.tool-versions`) and Yarn 4 through Corepack.
+You need [mise](https://mise.jdx.dev/), which installs Node.js, Yarn, hk, shellcheck and shfmt in their pinned versions (see `.config/mise.toml`).
 
 ```bash
-make setup-dev        # dependency check and install
-make setup-worktree   # same, for a linked git worktree
+mise install
+mise run setup-dev    # install dependencies and git hooks
 ```
 
 ## Commands
@@ -46,7 +46,7 @@ The full design is in [`docs/design.md`](docs/design.md).
 
 ## Commits and pull requests
 
-Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/), for example `fix(cli): ...` or `feat(core): ...`. commitlint checks them in a git hook. tallyrelease releases itself from these commits: `feat`, `fix`, `perf`, `revert` and breaking changes produce a release; `docs`, `chore`, `test` and similar types do not.
+Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/), for example `fix(cli): ...` or `feat(core): ...`. hk checks them in the commit-msg hook (`.config/hk.pkl`). tallyrelease releases itself from these commits: `feat`, `fix`, `perf`, `revert` and breaking changes produce a release; `docs`, `chore`, `test` and similar types do not.
 
 Keep pull requests focused on one change and add a test for behavior changes.
 
