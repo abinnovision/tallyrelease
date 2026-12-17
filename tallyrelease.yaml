@@ -6,14 +6,15 @@ defaults:
   propagate: patch
   initialVersion: 0.1.0
 units:
-  packages/core: { id: core, release: true }
+  packages/core: { id: core, release: true, tags: [dist] }
   packages/cli:
     id: cli
     release: true
+    tags: [dist]
     versionFiles:
       - file: packages/cli/src/version.ts
         pattern: 'export const version = "{version}"'
-  packages/plugins: { id: plugins, release: true }
+  packages/plugins: { id: plugins, release: true, tags: [dist] }
 # core, cli and plugins always release with one version.
 groups:
   tallyrelease: { units: [core, cli, plugins] }
