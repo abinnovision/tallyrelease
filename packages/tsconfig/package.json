@@ -11,11 +11,6 @@
 		"format:check": "prettier --check '*.{js,jsx,ts,tsx,json,json5,yml,yaml,md}'",
 		"format:fix": "prettier --write '*.{js,jsx,ts,tsx,json,json5,yml,yaml,md}'"
 	},
-	"lint-staged": {
-		"*.{js,jsx,ts,tsx,json,json5,yml,yaml,md}": [
-			"prettier --write"
-		]
-	},
 	"prettier": "@abinnovision/prettier-config",
 	"devDependencies": {
 		"@tsconfig/node24": "^24.0.6",

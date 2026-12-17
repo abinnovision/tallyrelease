@@ -19,31 +19,17 @@
 		"fix": "yarn format:fix && yarn sort:fix && turbo run fix",
 		"format:check": "prettier --check '{.github/**/*,*,docs/**/*}.{json{,5},md,y{,a}ml,gql}'",
 		"format:fix": "prettier --write '{.github/**/*,*,docs/**/*}.{json{,5},md,y{,a}ml,gql}'",
-		"postinstall": "husky",
 		"sort:check": "sort-package-json 'packages/**!(node_modules)/package.json' 'package.json' --check",
 		"sort:fix": "sort-package-json 'packages/**!(node_modules)/package.json' 'package.json'",
 		"test-integration": "turbo run test-integration",
 		"test-unit": "vitest --run --coverage",
 		"test-unit:watch": "vitest"
 	},
-	"commitlint": {
-		"extends": [
-			"@abinnovision/commitlint-config"
-		]
-	},
-	"lint-staged": {
-		"**/package.json": "sort-package-json",
-		"{.github/**/*,*,docs/**/*}.{json{,5},md,y{,a}ml,gql}": "prettier --write"
-	},
 	"prettier": "@abinnovision/prettier-config",
 	"devDependencies": {
-		"@abinnovision/commitlint-config": "^2.3.1",
 		"@abinnovision/prettier-config": "^2.2.0",
-		"@commitlint/cli": "^21.3.0",
 		"@vitest/coverage-v8": "^5.1.2",
 		"esbuild": "^0.28.2",
-		"husky": "^9.1.7",
-		"lint-staged": "^17.7.0",
 		"prettier": "^3.10.2",
 		"rimraf": "^6.1.4",
 		"sort-package-json": "^4.1.0",

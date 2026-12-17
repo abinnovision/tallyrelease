@@ -36,10 +36,6 @@
 		"test-unit:watch": "vitest --passWithNoTests --config vitest.config.ts --project='*#unit'",
 		"typecheck": "tsc -p tsconfig.json"
 	},
-	"lint-staged": {
-		"{{src,test}/**/*,*}.{{t,j}s{,x},json{,5},md,y{,a}ml,css,html,gql,graphql}": "prettier --write",
-		"{{src,test}/**/*,*}.{t,j}s{,x}": "eslint --fix"
-	},
 	"prettier": "@abinnovision/prettier-config",
 	"dependencies": {
 		"@tallyrelease/core": "workspace:^",

@@ -228,7 +228,7 @@ This repository releases itself with tallyrelease, with `@tallyrelease/core`, `@
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Set up with `make setup-dev`, then run `yarn check` and `yarn test-unit` before opening a pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Set up with `mise install && mise run setup-dev`, then run `yarn check` and `yarn test-unit` before opening a pull request.
 
 ## Acknowledgements
 
